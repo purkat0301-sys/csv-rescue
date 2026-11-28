@@ -24,7 +24,7 @@
 
 CSV is the format every bank, marketplace and accounting tool exports, and almost none of them agree on it:
 
-- 🇷🇺 🇰🇿 Russian / Kazakh exports in **Windows-1251**, Chinese ones in **GB18030**, Japanese in **Shift_JIS**: they open as `Ð”Ð°Ñ‚Ð°` or `����`
+- Russian / Kazakh exports in **Windows-1251**, Chinese ones in **GB18030**, Japanese in **Shift_JIS**: they open as `Ð”Ð°Ñ‚Ð°` or `����`
 - European exports use **`;`** and **decimal commas**, so `1 234,56` is text, not a number
 - banks put **title lines** ("Statement for account ...") above the real header
 - dates come as `03.11.2026`, `11/03/2026` or `2026/11/03`
