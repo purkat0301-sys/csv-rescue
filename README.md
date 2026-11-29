@@ -116,7 +116,7 @@ See [ROADMAP.md](ROADMAP.md): XLSX output, batch folders, bank-format presets, c
 By the same author:
 [recon-kit](https://github.com/purkat0301-sys/recon-kit) matches the cleaned bank lines to invoices ·
 [invoice-pdf-extractor](https://github.com/purkat0301-sys/invoice-pdf-extractor) turns PDF statements into CSV.
-Prefer spreadsheets? The *Invoice & Payment Reconciliation Workbook* (Excel / Google Sheets) is on [Gumroad](https://purkat.gumroad.com/l/bxrtlz).
+Prefer spreadsheets? The paid *Invoice & Payment Reconciliation Workbook* is on [Gumroad](https://purkat.gumroad.com/l/bxrtlz). Built and tested in LibreOffice; not yet opened in real Excel or Google Sheets. It uses `MAXIFS` (Excel 2019/365). This tool is free and complete without it.
 
 ## Contributing
 
