@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "csv-rescue"
-version = "0.1.0"
+version = "0.2.0"
 description = "Fix messy CSV exports in one command: encoding (incl. mojibake), delimiter, title rows above the header, decimal commas, dates to ISO, Excel-safe output."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -15,7 +15,7 @@ classifiers = ["License :: OSI Approved :: MIT License", "Programming Language :
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "openpyxl>=3.1"]
 
 [project.scripts]
 csv-rescue = "csv_rescue.cli:main"

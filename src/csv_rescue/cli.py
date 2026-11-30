@@ -8,11 +8,12 @@ from pathlib import Path
 
 from . import __version__
 from .clean import rescue, write_csv
+from .xlsx import build_xlsx
 
 DELIM_NAMES = {",": "comma", ";": "semicolon", "\t": "tab", "|": "pipe"}
 
 
-def describe(rep, out_name: str) -> str:
+def describe(rep, out_name: str, xlsx_stats: dict | None = None) -> str:
     lines = [f"✓ encoding    {rep.encoding} ({rep.encoding_reason})"]
     if rep.mojibake_fixed:
         lines.append("✓ mojibake    repaired double-encoded UTF-8 text")
@@ -29,6 +30,12 @@ def describe(rep, out_name: str) -> str:
         lines.append(f"! date        {name}  ambiguous day/month; left as is (use --date-order dmy|mdy)")
     if rep.formula_cells_escaped:
         lines.append(f"✓ safety      escaped {rep.formula_cells_escaped} formula-like cell(s)")
+    if xlsx_stats is not None:
+        lines.append(f"✓ xlsx        {xlsx_stats['number_cells']} number cell(s), {xlsx_stats['date_cells']} date cell(s), "
+                     f"{xlsx_stats['text_cells']} text cell(s)")
+        if xlsx_stats["kept_as_text"]:
+            lines.append(f"✓ xlsx        kept {xlsx_stats['kept_as_text']} value(s) as text "
+                         "(leading zeros, over 15 digits, or not a clean number/date)")
     lines.append(f"→ {out_name}: {rep.rows} rows × {rep.columns} columns")
     return "\n".join(lines)
 
@@ -38,6 +45,8 @@ def main(argv=None) -> int:
     p.add_argument("input", help="CSV file, or - for stdin")
     p.add_argument("-o", "--output", help="output file (default: stdout)")
     p.add_argument("--excel", action="store_true", help="write UTF-8 with BOM and CRLF so Excel opens it correctly")
+    p.add_argument("--xlsx", action="store_true",
+                   help="write an .xlsx workbook with real number and date cells (implied by -o *.xlsx)")
     p.add_argument("--encoding", help="force input encoding, e.g. gb18030, cp1251")
     p.add_argument("--delimiter", help="force input delimiter, e.g. ';' or 'tab'")
     p.add_argument("--date-order", choices=["dmy", "mdy", "ymd"], help="force date order for every date column")
@@ -48,23 +57,36 @@ def main(argv=None) -> int:
     p.add_argument("--report", choices=["text", "json", "none"], default="text", help="report on stderr")
     p.add_argument("--version", action="version", version=__version__)
     a = p.parse_args(argv)
+    xlsx = a.xlsx or bool(a.output and a.output.lower().endswith(".xlsx"))
+    if xlsx and not a.output:
+        p.error("--xlsx needs -o FILE.xlsx")
+    if xlsx and a.excel:
+        p.error("--excel is for CSV output; drop it with --xlsx")
 
     data = sys.stdin.buffer.read() if a.input == "-" else Path(a.input).read_bytes()
     delim = {"tab": "\t", "\\t": "\t"}.get(a.delimiter, a.delimiter) if a.delimiter else None
     rows, rep = rescue(data, a.encoding, delim, numbers=not a.keep_numbers, dates=not a.keep_dates,
-                       safe=not a.no_safe, skip_preamble=not a.keep_preamble, date_order=a.date_order)
+                       safe=not a.no_safe and not xlsx, skip_preamble=not a.keep_preamble, date_order=a.date_order)
     if not rows:
         print("no data rows found", file=sys.stderr)
         return 1
-    out = write_csv(rows, excel=a.excel)
+    stats = None
+    if xlsx:
+        name = Path(a.input).stem if a.input != "-" else "data"
+        out, stats = build_xlsx(rows, rep.number_columns, rep.date_columns, name=name)
+    else:
+        out = write_csv(rows, excel=a.excel)
     if a.output:
         Path(a.output).write_bytes(out)
     else:
         sys.stdout.buffer.write(out)
     if a.report == "text":
-        print(describe(rep, a.output or "stdout"), file=sys.stderr)
+        print(describe(rep, a.output or "stdout", stats), file=sys.stderr)
     elif a.report == "json":
-        print(json.dumps(asdict(rep), ensure_ascii=False, indent=2), file=sys.stderr)
+        data = asdict(rep)
+        if stats is not None:
+            data["xlsx"] = stats
+        print(json.dumps(data, ensure_ascii=False, indent=2), file=sys.stderr)
     return 0
 
 

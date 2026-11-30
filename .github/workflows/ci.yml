@@ -20,3 +20,5 @@ jobs:
       - run: python -m pytest -q
       - name: clean the example export
         run: csv-rescue examples/bank_export_cp1251.csv -o /tmp/clean.csv --excel
+      - name: write the example as xlsx
+        run: csv-rescue examples/bank_export_cp1251.csv -o /tmp/clean.xlsx

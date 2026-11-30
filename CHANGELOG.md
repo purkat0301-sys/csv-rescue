@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-11-30
+
+### Added
+- XLSX output: `--xlsx` or any `-o` path ending in `.xlsx`. Written with the standard library only (no new runtime dependency). Normalized number columns become number cells, ISO date columns become date cells (`yyyy-mm-dd` format); values with leading zeros, more than 15 significant digits, or that are not clean numbers/dates stay text. Bold frozen header row with an auto-filter. Formula-like text is stored as text cells instead of being prefixed with `'`.
+- The text and JSON reports count number, date and text cells in the workbook.
+- 8 tests, including a read-back with openpyxl and a LibreOffice round trip (skipped when LibreOffice is not installed). `openpyxl` is a dev/test dependency only.
 
 ### Changed
 - CI: GitHub Actions are pinned to commit SHAs, and third-party Python packages are installed with `constraints-ci.txt` (exact versions, regenerated with `uv pip compile`). No code change.

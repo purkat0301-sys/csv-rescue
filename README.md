@@ -43,6 +43,7 @@ csv-rescue detects all of this, fixes what is safe to fix, and tells you exactly
 - 🛡️ **Spreadsheet-safe**: escapes formula-like text cells (`=`, `+`, `-`, `@`)
 - 🧾 **Clean headers**: trims, fills blank names, de-duplicates (`Amount`, `Amount_2`); drops empty rows and columns
 - 📗 **`--excel`** writes UTF-8 with BOM so Excel opens Cyrillic and CJK correctly
+- 📊 **`-o clean.xlsx`** writes a real workbook, no extra packages: amounts become number cells, dates become date cells, IDs with leading zeros (`00123`) and numbers over 15 digits stay text, header row frozen with a filter
 - 📋 Text or JSON **report of every change**; reads **stdin** with `-`; every step can be switched off
 
 ## Quick start
@@ -51,6 +52,7 @@ csv-rescue detects all of this, fixes what is safe to fix, and tells you exactly
 pip install git+https://github.com/purkat0301-sys/csv-rescue
 csv-rescue export.csv -o clean.csv            # clean UTF-8 CSV
 csv-rescue export.csv -o clean.csv --excel    # ...that Excel opens correctly
+csv-rescue export.csv -o clean.xlsx           # typed workbook: numbers and dates, not text
 ```
 
 ## How it works
@@ -72,6 +74,7 @@ The detectors vote on the **whole column** (or a 200 KB sample for encoding), so
 | `--encoding gb18030` / `--delimiter ';'` | Skip detection |
 | `--date-order dmy\|mdy\|ymd` | Resolve ambiguous dates such as `01/02/2026` |
 | `--keep-numbers`, `--keep-dates`, `--keep-preamble`, `--no-safe` | Turn a step off |
+| `--xlsx` (or `-o *.xlsx`) | Write an `.xlsx` workbook with number and date cells |
 | `--report json` | Machine-readable report on stderr |
 
 ## Compared with similar tools
@@ -99,17 +102,19 @@ Status of the CleverCSV feature requests is as of 2026-11-29. If you need the mo
 
 **Why are some dates not converted?** If every value fits both day-first and month-first (like `01/02/2026`), guessing would silently corrupt data. Use `--date-order`.
 
-**Why does a cell start with `'`?** It began with `=`, `+`, `-` or `@` and was not a number; the quote stops spreadsheets from running it as a formula. Use `--no-safe` to disable.
+**Why does a cell start with `'`?** It began with `=`, `+`, `-` or `@` and was not a number; the quote stops spreadsheets from running it as a formula. Use `--no-safe` to disable. XLSX output does not add the quote: such cells are stored as plain text cells, not formulas.
+
+**Which programs open the `.xlsx`?** It is checked in the test suite with openpyxl and by converting it back to CSV with LibreOffice. It has not been opened in Microsoft Excel or Google Sheets by us yet.
 
 ## Limitations
 
 - Encoding detection is heuristic; very short files may need `--encoding`.
 - Japanese files written only in kanji (no kana) can be detected as GB18030.
-- Output is CSV only for now (XLSX is on the roadmap).
+- XLSX output is a single sheet with no formulas or styling beyond a bold header and date format.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md): XLSX output, batch folders, bank-format presets, column type report.
+See [ROADMAP.md](ROADMAP.md): batch folders, bank-format presets, column type report.
 
 ## Related tools
 
